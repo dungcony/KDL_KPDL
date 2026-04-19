@@ -8,8 +8,17 @@ from config import get_all_tables
 from .base_service import BaseService
 
 
-class InitializationService(BaseService):
+class CreateDWService(BaseService):
     """Service khởi tạo toàn bộ Data Warehouse"""
+    
+    def __init__(self, database: str = None):
+        """
+        Khởi tạo CreateDWService
+        
+        Args:
+            database (str): Tên database muốn kết nối, mặc định là 'DW'
+        """
+        super().__init__(database or 'DW')
     
     def create_all_tables(self):
         """Khởi tạo tất cả bảng Dimension và Fact"""

@@ -9,14 +9,16 @@ from pathlib import Path
 BASE_DIR = Path(__file__).parent.absolute()
 
 # Cấu hình Database - SQL Server
-DATABASE = {
+DATABASE= {
     'type': 'sqlserver',
     'server': 'localhost,1433',
-    'database': 'DW',
+    'database_dw': 'DW',
+    'database_olap': 'OLAP',
     'username': 'sa',
     'password': 'Dungcony04@',
     'driver': 'SQL Server'
 }
+
 
 # Cấu hình Display
 DISPLAY = {

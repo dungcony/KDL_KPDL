@@ -1,17 +1,47 @@
-IF OBJECT_ID('dbo.Inventory_4D_Month_Product_Store_City', 'U') IS NOT NULL 
-    DROP TABLE dbo.Inventory_4D_Month_Product_Store_City;
-SELECT 
-    t.year, t.quarter, t.month, -- Chiều Thời gian
-    p.product_key, p.description, -- Chiều Sản phẩm
-    st.store_key, st.phone_number, -- Chiều Cửa hàng 
-    l.state, l.city, -- Chiều Vị trí
-    SUM(i.import_quantity) AS import_quantity, -- Số lượng nhập kho
-    SUM(i.export_quantity) AS export_quantity -- Số lượng xuất kho
-INTO dbo.Inventory_4D_Month_Product_Store_City
-FROM DW.dbo.fact_inventory i
-JOIN DW.dbo.dim_time t ON i.time_key = t.time_key
-JOIN DW.dbo.dim_product p ON i.product_key = p.product_key
-JOIN DW.dbo.dim_store st ON i.store_key = st.store_key
-JOIN DW.dbo.dim_location l ON st.location_key = l.location_key
-GROUP BY t.year, t.quarter, t.month, p.product_key, p.description, st.store_key, st.phone_number, l.state, l.city;
-GO
+/*
+Time(Month) + Product + Store + Location(State): Tổng hợp theo Bang thay vì Thành phố
+*/
+SELECT year, quarter, month,
+    product_key, description, store_key,
+    phone_number,
+    state,
+    SUM(import_quantity) AS import_quantity,
+    SUM(export_quantity) AS export_quantity
+INTO dbo.Inventory_4D_Month_Product_Store_State
+FROM dbo.Inventory_4D_Month_Product_Store_City
+GROUP BY year, quarter, month, product_key, description, store_key, phone_number, state;
+
+--  Bảng tổng hợp theo Time(Quarter) + Product + Store + Location(City)--
+SELECT year, quarter,
+    product_key, description,
+    store_key, phone_number,
+    state, city,
+    SUM(import_quantity) AS import_quantity, SUM(export_quantity) AS export_quantity
+INTO dbo.Inventory_4D_Quarter_Product_Store_City
+FROM dbo.Inventory_4D_Month_Product_Store_City
+GROUP BY year, quarter, product_key, description, store_key, phone_number, state, city;
+
+
+--  Bảng tổng hợp theo Time(Quarter) + Product + Store + Location(State)
+SELECT year, quarter, product_key, description, store_key, phone_number, state,
+    SUM(import_quantity) AS import_quantity, SUM(export_quantity) AS export_quantity
+INTO dbo.Inventory_4D_Quarter_Product_Store_State
+FROM dbo.Inventory_4D_Month_Product_Store_City
+GROUP BY year, quarter, product_key, description, store_key, phone_number, state;
+
+-- Bảng tổng hợp theo Time(Year) + Product + Store + Location(City)
+SELECT year, product_key, description, store_key, phone_number, state, city,
+    SUM(import_quantity) AS import_quantity, SUM(export_quantity) AS export_quantity
+INTO dbo.Inventory_4D_Year_Product_Store_City
+FROM dbo.Inventory_4D_Month_Product_Store_City
+GROUP BY year, product_key, description, store_key, phone_number, state, city;
+
+
+-- 78. Bảng tổng hợp theo Time(Year) + Product + Store + Location(State)
+IF OBJECT_ID('dbo.Inventory_4D_Year_Product_Store_State', 'U') IS NOT NULL 
+    DROP TABLE dbo.Inventory_4D_Year_Product_Store_State;
+SELECT year, product_key, description, store_key, phone_number, state,
+    SUM(import_quantity) AS import_quantity, SUM(export_quantity) AS export_quantity
+INTO dbo.Inventory_4D_Year_Product_Store_State
+FROM dbo.Inventory_4D_Month_Product_Store_City
+GROUP BY year, product_key, description, store_key, phone_number, state;
