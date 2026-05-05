@@ -28,6 +28,7 @@ class CreateDWService(BaseService):
             
             # Tạo các bảng Dimension
             print("\n=== Tạo các bảng Dimension ===\n")
+        
             
             dim_location = DimLocation(self.cursor, self.conn)
             dim_location.create_table()

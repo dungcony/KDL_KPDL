@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo Khai Phá Luật Kết Hợp</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --purple: #8b5cf6;
+            --bg-light: #f9fafb;
+            --border: #e5e7eb;
+            --text-dark: #1f2937;
+            --text-muted: #6b7280;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: #ffffff;
+            color: var(--text-dark);
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0;
+        }
+
+        .alg-tabs {
+            display: flex;
+            gap: 0;
+        }
+
+        .alg-tab {
+            position: relative;
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: color 0.2s;
+            letter-spacing: 0.01em;
+        }
+
+        .alg-tab::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--primary);
+            border-radius: 3px 3px 0 0;
+            transform: scaleX(0);
+            transition: transform 0.25s ease;
+        }
+
+        .alg-tab.active {
+            color: var(--primary);
+        }
+
+        .alg-tab.active::after {
+            transform: scaleX(1);
+        }
+
+        .alg-tab:hover:not(.active) {
+            color: var(--text-dark);
+        }
+
+        /* Control Panel */
+        .control-panel {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--bg-light);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.75rem 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .param-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .param-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+
+        .param-input {
+            width: 72px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1.5px solid var(--border);
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            background: #fff;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            text-align: center;
+        }
+
+        .param-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+        }
+
+        .param-divider {
+            width: 1px;
+            height: 28px;
+            background: var(--border);
+            margin: 0 4px;
+        }
+
+        /* Dashboard Area */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .dashboard-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-run {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+
+        .btn-run:hover {
+            background-color: #2563eb;
+        }
+
+        .btn-verify {
+            background-color: var(--success);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            display: none; /* Ẩn lúc đầu */
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+            animation: pulse-green 2s infinite;
+        }
+
+        @keyframes pulse-green {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        .item-verified-badge {
+            display: none;
+            color: var(--success);
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .list-item.verified {
+            border-color: var(--success);
+            background-color: #f0fdf4;
+            transition: all 0.5s ease;
+        }
+
+        .list-item.verified .item-verified-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid transparent;
+        }
+
+        .card-custom { background-color: #eff6ff; border-color: #bfdbfe; color: #1e3a8a; }
+        .card-lib { background-color: #f0fdf4; border-color: #bbf7d0; color: #14532d; }
+        .card-diff { background-color: #fefce8; border-color: #fef08a; color: #713f12; }
+        .card-perf { background-color: #faf5ff; border-color: #e9d5ff; color: #581c87; }
+
+        .card h3 { font-size: 1rem; margin-bottom: 0.5rem; font-weight: 600; }
+        .card p { font-size: 0.875rem; margin-bottom: 0.25rem; opacity: 0.9; }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+        }
+
+        .tab {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: transparent;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab.active {
+            background-color: #6366f1;
+            color: white;
+        }
+
+        .alert-info {
+            background-color: #fefce8;
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            color: #854d0e;
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Results Columns */
+        .results-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .column-title {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .col-custom { color: var(--primary); }
+        .col-lib { color: var(--success); }
+
+        .list-container {
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .list-item {
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: #fff;
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+
+        .badge {
+            background: #e0e7ff;
+            color: #4f46e5;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+
+        .badge-green { background: #dcfce7; color: #16a34a; }
+
+        .item-content {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .item-meta {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 2rem;
+        }
+
+        th, td {
+            border: 2px solid #000;
+            padding: 1rem;
+            text-align: left;
+            font-size: 1.2rem;
+        }
+
+        th { font-weight: bold; }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255,255,255,0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            display: none;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="loading-overlay" id="loading">
+        <i class="fas fa-spinner fa-spin"></i> &nbsp; Đang khai phá dữ liệu...
+    </div>
+
+    <div class="header">
+        <div class="alg-tabs">
+            <button class="alg-tab active" id="tab-apriori" onclick="switchAlg('apriori')">
+                <i class="fas fa-layer-group"></i>&nbsp; Apriori
+            </button>
+            <button class="alg-tab" id="tab-fpgrowth" onclick="switchAlg('fpgrowth')">
+                <i class="fas fa-tree"></i>&nbsp; FP-Growth
+            </button>
+        </div>
+    </div>
+
+    <div class="dashboard-header" style="margin-bottom: 1rem;">
+        <div class="dashboard-title">
+            <i class="fas fa-balance-scale"></i> So sánh kết quả: <span id="pageTitle">Apriori</span> — Tự viết vs Thư viện
+        </div>
+    </div>
+
+    <div class="control-panel">
+        <div class="param-group">
+            <span class="param-label"><i class="fas fa-sliders-h"></i>&nbsp; Min Support</span>
+            <input type="number" id="minSupInput" class="param-input" value="0.02" step="0.005" min="0.001" max="1">
+        </div>
+        <div class="param-divider"></div>
+        <div class="param-group">
+            <span class="param-label"><i class="fas fa-check-double"></i>&nbsp; Min Confidence</span>
+            <input type="number" id="minConfInput" class="param-input" value="0.6" step="0.05" min="0.05" max="1">
+        </div>
+        <button class="btn-run" onclick="runAlgorithm()">
+            <i class="fas fa-play"></i> Chạy Thuật Toán
+        </button>
+        <button class="btn-verify" id="btnVerify" onclick="showVerification()">
+            <i class="fas fa-shield-check"></i> Xác thực tính đúng đắn
+        </button>
+    </div>
+
+    <div class="cards">
+        <div class="card card-custom">
+            <h3>Thuật toán tự viết</h3>
+            <p>Itemsets: <span id="custom-itemsets">-</span></p>
+            <p>Rules: <span id="custom-rules">-</span></p>
+            <p>Thời gian: <span id="custom-time">-</span>s</p>
+        </div>
+        <div class="card card-lib">
+            <h3>Thư viện (mlxtend)</h3>
+            <p>Itemsets: <span id="lib-itemsets">-</span></p>
+            <p>Rules: <span id="lib-rules">-</span></p>
+            <p>Thời gian: <span id="lib-time">-</span>s</p>
+        </div>
+        <div class="card card-diff">
+            <h3>Chênh lệch</h3>
+            <p>Itemsets: <span id="diff-itemsets">-</span></p>
+            <p>Rules: <span id="diff-rules">-</span></p>
+            <p>Thời gian: <span id="diff-time">-</span>s</p>
+            <p style="margin-top: 10px; font-weight: 800; font-size: 0.8rem;" id="verify-status">-</p>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab active" id="tab-rules" onclick="switchTab('rules')">
+            <i class="fas fa-project-diagram"></i> Luật kết hợp
+        </button>
+        <button class="tab" id="tab-itemsets" onclick="switchTab('itemsets')">
+            <i class="fas fa-boxes"></i> Tập phổ biến
+        </button>
+        <div id="cross-check-status" style="margin-left: auto; display: none; align-items: center; color: #1e40af; font-size: 0.85rem; font-weight: 600; background: #dbeafe; padding: 4px 15px; border-radius: 30px; border: 1px solid #bfdbfe;">
+            <i class="fas fa-sync-alt fa-spin"></i> &nbsp;Đang đối soát chéo...
+        </div>
+    </div>
+
+    <div class="alert-info">
+        <i class="fas fa-sort-amount-down"></i> Cả 2 danh sách đã được sắp xếp theo <strong>độ tin cậy</strong> từ cao xuống thấp
+    </div>
+
+    <div class="tab-content active" id="content-rules">
+        <div class="results-container">
+            <div>
+                <div class="column-title col-custom"><i class="fas fa-code"></i> Thuật toán tự viết (<span id="count-custom-rules">0</span>)</div>
+                <div class="list-container" id="list-custom-rules">
+                    <!-- Dynamic Rules Here -->
+                </div>
+            </div>
+            <div>
+                <div class="column-title col-lib"><i class="fas fa-book"></i> Thư viện mlxtend (<span id="count-lib-rules">0</span>)</div>
+                <div class="list-container" id="list-lib-rules">
+                    <!-- Dynamic Rules Here -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="tab-content" id="content-itemsets">
+        <div class="results-container">
+            <div>
+                <div class="column-title col-custom"><i class="fas fa-code"></i> Thuật toán tự viết (<span id="count-custom-itemsets">0</span>)</div>
+                <div class="list-container" id="list-custom-itemsets">
+                    <!-- Dynamic Itemsets Here -->
+                </div>
+            </div>
+            <div>
+                <div class="column-title col-lib"><i class="fas fa-book"></i> Thư viện mlxtend (<span id="count-lib-itemsets">0</span>)</div>
+                <div class="list-container" id="list-lib-itemsets">
+                    <!-- Dynamic Itemsets Here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentResultsCache = null;
+        let currentAlg = 'apriori';
+
+        function switchAlg(alg) {
+            currentAlg = alg;
+
+            // Cập nhật active tab
+            document.querySelectorAll('.alg-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('tab-' + alg).classList.add('active');
+
+            // Cập nhật subtitle
+            const name = alg === 'apriori' ? 'Apriori' : 'FP-Growth';
+            document.getElementById('pageTitle').innerText = name;
+
+            if (currentResultsCache && currentResultsCache[alg]) {
+                updateUI(currentResultsCache[alg]);
+            } else {
+                const resetIds = [
+                    'custom-itemsets', 'custom-rules', 'custom-time',
+                    'lib-itemsets', 'lib-rules', 'lib-time',
+                    'diff-itemsets', 'diff-rules', 'diff-time',
+                    'perf-ratio', 'count-custom-rules', 'count-lib-rules',
+                    'count-custom-itemsets', 'count-lib-itemsets'
+                ];
+                resetIds.forEach(id => {
+                    const el = document.getElementById(id);
+                    if(el) el.innerText = '-';
+                });
+                document.getElementById('perf-winner').innerText = '-';
+                document.getElementById('list-custom-rules').innerHTML = '';
+                document.getElementById('list-lib-rules').innerHTML = '';
+                document.getElementById('list-custom-itemsets').innerHTML = '';
+                document.getElementById('list-lib-itemsets').innerHTML = '';
+            }
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            document.getElementById('tab-' + tabId).classList.add('active');
+            document.getElementById('content-' + tabId).classList.add('active');
+
+            // Cập nhật banner thông báo sắp xếp
+            const banner = document.querySelector('.alert-info');
+            if (tabId === 'rules') {
+                banner.innerHTML = '<i class="fas fa-sort-amount-down"></i> Cả 2 danh sách đã được sắp xếp theo <strong>độ tin cậy</strong> từ cao xuống thấp';
+            } else {
+                banner.innerHTML = '<i class="fas fa-sort-amount-down"></i> Cả 2 danh sách đã được sắp xếp theo <strong>độ hỗ trợ</strong> từ cao xuống thấp';
+            }
+        }
+
+        async function runAlgorithm() {
+            const minSup = document.getElementById('minSupInput').value;
+            const minConf = document.getElementById('minConfInput').value;
+            
+            document.getElementById('loading').style.display = 'flex';
+            document.getElementById('cross-check-status').style.display = 'none'; // Reset khi chạy mới
+            
+            try {
+                const response = await fetch('/api/run', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        min_support: parseFloat(minSup),
+                        min_confidence: parseFloat(minConf)
+                    })
+                });
+                
+                const res = await response.json();
+                if(res.status === 'success') {
+                    currentResultsCache = res.data;
+                    window.crossCheckData = res.cross_check; // Lưu lại để dùng khi verify
+                    const alg = currentAlg;
+                    updateUI(currentResultsCache[alg]);
+                } else {
+                    alert('Lỗi: ' + res.message);
+                }
+            } catch (err) {
+                alert('Lỗi kết nối server!');
+            }
+            
+            document.getElementById('loading').style.display = 'none';
+        }
+
+        function updateUI(data) {
+            const custom = data.custom;
+            const lib = data.library;
+            
+            // Cards
+            document.getElementById('custom-itemsets').innerText = custom.itemsets_count;
+            document.getElementById('custom-rules').innerText = custom.rules_count;
+            document.getElementById('custom-time').innerText = custom.time.toFixed(4);
+            
+            document.getElementById('lib-itemsets').innerText = lib.itemsets_count;
+            document.getElementById('lib-rules').innerText = lib.rules_count;
+            document.getElementById('lib-time').innerText = lib.time.toFixed(4);
+            
+            const diffItems = Math.abs(custom.itemsets_count - lib.itemsets_count);
+            const diffRules = Math.abs(custom.rules_count - lib.rules_count);
+            const diffTime = Math.abs(custom.time - lib.time).toFixed(4);
+            
+            document.getElementById('diff-itemsets').innerText = diffItems;
+            document.getElementById('diff-rules').innerText = diffRules;
+            document.getElementById('diff-time').innerText = diffTime;
+            
+            // Verification Status (Ẩn lúc mới chạy xong)
+            const vStatus = document.getElementById('verify-status');
+            vStatus.style.display = 'none';
+            document.getElementById('btnVerify').style.display = 'inline-flex';
+            
+
+            // Lists Rules
+            document.getElementById('count-custom-rules').innerText = custom.rules_count;
+            document.getElementById('count-lib-rules').innerText = lib.rules_count;
+            
+            renderRules('list-custom-rules', custom.rules, false);
+            renderRules('list-lib-rules', lib.rules, true);
+            
+            // Lists Itemsets
+            document.getElementById('count-custom-itemsets').innerText = custom.itemsets_count;
+            document.getElementById('count-lib-itemsets').innerText = lib.itemsets_count;
+            
+            renderItemsets('list-custom-itemsets', custom.itemsets, false);
+            renderItemsets('list-lib-itemsets', lib.itemsets, true);
+        }
+
+        function showVerification() {
+            const data = currentResultsCache[currentAlg];
+            const vStatus = document.getElementById('verify-status');
+            vStatus.style.display = 'block';
+            
+            if (data.verification.all_match) {
+                vStatus.innerHTML = '<span style="color: #059669; background: #d1fae5; padding: 4px 12px; border-radius: 20px;"><i class="fas fa-check-circle"></i> ĐÃ XÁC THỰC 100%</span>';
+                
+                // Hiệu ứng cho từng item
+                const items = document.querySelectorAll('.list-item');
+                items.forEach((item, index) => {
+                    setTimeout(() => {
+                        item.classList.add('verified');
+                    }, index * 20); // Tạo hiệu ứng chạy dần xuống
+                });
+            } else {
+                vStatus.innerHTML = '<span style="color: #dc2626; background: #fee2e2; padding: 4px 12px; border-radius: 20px;"><i class="fas fa-exclamation-triangle"></i> CÓ SAI LỆCH NỘI DUNG</span>';
+            }
+            
+            // Hiển thị trạng thái xác thực chéo 2 thuật toán
+            const crossStatus = document.getElementById('cross-check-status');
+            crossStatus.style.display = 'inline-flex';
+            if (window.crossCheckData && window.crossCheckData.match) {
+                crossStatus.innerHTML = '<i class="fas fa-check-double"></i> &nbsp;Đối soát chéo: Apriori ≡ FP-Growth (Khớp 100%)';
+            } else {
+                crossStatus.innerHTML = '<i class="fas fa-exclamation-circle"></i> &nbsp;Đối soát chéo: Có sai lệch giữa 2 thuật toán';
+                crossStatus.style.background = '#fee2e2';
+                crossStatus.style.color = '#991b1b';
+            }
+            
+            // Ẩn nút sau khi nhấn
+            document.getElementById('btnVerify').style.display = 'none';
+        }
+
+        function renderRules(containerId, rules, isLib) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            
+            rules.forEach((rule, idx) => {
+                const badgeClass = isLib ? 'badge badge-green' : 'badge';
+                const colorCode = isLib ? '#16a34a' : '#4f46e5';
+                
+                const html = `
+                <div class="list-item">
+                    <div class="item-header">
+                        <span class="${badgeClass}">#${idx + 1}</span>
+                        <span style="color: ${colorCode}">Confidence: ${rule.confidence}</span>
+                        <span class="item-verified-badge"><i class="fas fa-check-circle"></i> Verified</span>
+                    </div>
+                    <div class="item-content">
+                        ${rule.text}
+                    </div>
+                </div>
+                `;
+                container.innerHTML += html;
+            });
+        }
+        
+        function renderItemsets(containerId, itemsets, isLib) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            
+            itemsets.forEach((itemset, idx) => {
+                const badgeClass = isLib ? 'badge badge-green' : 'badge';
+                const colorCode = isLib ? '#16a34a' : '#4f46e5';
+                
+                const html = `
+                <div class="list-item">
+                    <div class="item-header">
+                        <span class="${badgeClass}">#${idx + 1}</span>
+                        <span style="color: ${colorCode}">Support: ${itemset.support}</span>
+                        <span class="item-verified-badge"><i class="fas fa-check-circle"></i> Verified</span>
+                    </div>
+                    <div class="item-content">
+                        ${itemset.items}
+                    </div>
+                </div>
+                `;
+                container.innerHTML += html;
+            });
+        }
+    </script>
+</body>
+</html>

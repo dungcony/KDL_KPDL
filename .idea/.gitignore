@@ -4,3 +4,24 @@
 # Datasource local storage ignored files
 /dataSources/
 /dataSources.local.xml
+# Cấu hình bỏ qua các file không cần thiết cho Git
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Môi trường ảo (Virtual Environment)
+venv/
+env/
+.env
+
+# Thư mục cấu hình IDE
+.idea/
+.vscode/
+
+# Thư mục hệ điều hành
+.DS_Store
+Thumbs.db
+~$*
+
+# Nếu muốn bỏ qua file Excel gốc để kho code nhẹ hơn (không bắt buộc)
+# data/Online_Retail.xlsx
